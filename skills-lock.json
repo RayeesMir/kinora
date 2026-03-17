@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "skills": {
+    "book-translation": {
+      "source": "f/prompts.chat",
+      "sourceType": "github",
+      "computedHash": "ffe7d7907e3fdeb0d129f65a2a4a1a18e8e62284f3359e88143bbb7a8e50520c"
+    },
+    "prompt-lookup": {
+      "source": "f/prompts.chat",
+      "sourceType": "github",
+      "computedHash": "97fa81279a6ecacb6b1139e2ef972355f2f71577bd8213498a21d1db20008999"
+    },
+    "skill-lookup": {
+      "source": "f/prompts.chat",
+      "sourceType": "github",
+      "computedHash": "1aea49ff724011f7436fa388d5a4b9ffc6e162256792760595dc86f3a0b9ad33"
+    },
+    "widget-generator": {
+      "source": "f/prompts.chat",
+      "sourceType": "github",
+      "computedHash": "745e5ad4728bf805170a3e28e269420d2993ab664cbc1693955ed4334adbdb11"
+    }
+  }
+}
