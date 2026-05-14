@@ -1,0 +1,200 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  emailVerified DateTime?
+  plan          String    @default("FREE")
+  credits       Int       @default(100)
+  createdAt     DateTime  @default(now())
+  accounts      Account[]
+  sessions      Session[]
+  projects      Project[]
+  apiKeys       ApiKey[]
+  teamMembers   TeamMember[]
+}
+
+model ApiKey {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  service   String
+  key       String
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  name          String
+  description   String?
+  format        String   @default("REEL_9_16")
+  artStyle      String   @default("comic")
+  customStyle   String?
+  imgTool       String   @default("midjourney")
+  voiceTool     String   @default("elevenlabs")
+  voiceType     String   @default("deep_male")
+  musicTool     String   @default("suno")
+  engineMode    String   @default("HYBRID")
+  niche         String?
+  status        String   @default("DRAFT")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  styleGuide    StyleGuide?
+  characters    Character[]
+  scenes        Scene[]
+  assets        Asset[]
+  exports       Export[]
+  teamMembers   TeamMember[]
+  moodBoard     MoodItem[]
+}
+
+model StyleGuide {
+  id              String  @id @default(cuid())
+  projectId       String  @unique
+  project         Project @relation(fields: [projectId], references: [id])
+  primaryColor    String  @default("#7c6bf0")
+  secondaryColor  String  @default("#00dba8")
+  artStyle        String  @default("Semi-realistic comic illustration")
+  font            String  @default("Nunito")
+  notes           String?
+  colorPalette    String?
+  referenceImages String?
+}
+
+model Character {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+  name        String
+  appearance  String
+  role        String   @default("protagonist")
+  refImageUrl String?
+  promptBase  String?
+  order       Int      @default(0)
+}
+
+model Scene {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+  order       Int
+  narration   String
+  overlay     String
+  emoji       String   @default("🎬")
+  imageDesc   String
+  bgColor     String   @default("#1a1520")
+  imageUrl    String?
+  imagePrompt String?
+  audioUrl    String?
+  videoUrl    String?
+  duration    Float?
+  status      String   @default("DRAFT")
+  versions    SceneVersion[]
+  comments    Comment[]
+}
+
+model SceneVersion {
+  id        String   @id @default(cuid())
+  sceneId   String
+  scene     Scene    @relation(fields: [sceneId], references: [id])
+  imageUrl  String?
+  videoUrl  String?
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  sceneId   String
+  scene     Scene    @relation(fields: [sceneId], references: [id])
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model Asset {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  name      String
+  type      String
+  url       String
+  metadata  String?
+  createdAt DateTime @default(now())
+}
+
+model MoodItem {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id])
+  title     String
+  note      String?
+  color     String?
+  imageUrl  String?
+  order     Int     @default(0)
+}
+
+model Export {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  type      String
+  url       String?
+  status    String   @default("PENDING")
+  metadata  String?
+  createdAt DateTime @default(now())
+}
+
+model TeamMember {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id])
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  role      String  @default("editor")
+}
